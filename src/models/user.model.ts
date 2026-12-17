@@ -2,7 +2,24 @@ import mongoose from 'mongoose';
 import validator from 'validator';
 import bcrypt from 'bcryptjs';
 
-const userSchema = new mongoose.Schema({
+interface IUser {
+  name: string;
+  email: string;
+  photo?: string;
+  password: string;
+  passwordConfirm?: string;
+}
+
+interface IUserMethods {
+  correctPassword(
+    candidatePassword: string,
+    userPassword: string,
+  ): Promise<boolean>;
+}
+
+type UserModel = mongoose.Model<IUser, {}, IUserMethods>;
+
+const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>({
   name: {
     type: String,
     required: [true, 'Please tell us your name'],
@@ -24,13 +41,14 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Please provide a password'],
     minlength: [8, 'Password must have at least 8 characters'],
+    select: false,
   },
-  confirmPassword: {
+  passwordConfirm: {
     type: String,
     required: [true, 'Please confirm your password'],
     validate: {
       // Only works on CREATE and SAVE
-      validator: function (el: string) {
+      validator: function (this: IUser, el: string) {
         return el === this.password;
       },
       message: 'Passwords are not the same',
@@ -45,7 +63,14 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, 12);
 
   // Don't persist the confirmation field
-  this.set('confirmPassword', undefined);
+  this.set('passwordConfirm', undefined);
 });
 
-export const User = mongoose.model('User', userSchema);
+userSchema.method(
+  'correctPassword',
+  async function (candidatePassword: string, userPassword: string) {
+    return bcrypt.compare(candidatePassword, userPassword);
+  },
+);
+
+export const User = mongoose.model<IUser, UserModel>('User', userSchema);

@@ -1,12 +1,12 @@
 import express from 'express';
-import {signUp  } from '../controllers/userController';
+import { signUp, login } from '../controllers/userController';
 
 /* 1) ROUTER */
 export const router = express.Router();
 
 /* 4) Routes */
 router.post('/signup', signUp);
-
+router.post('/login', login);
 // router
 //     .route('/')
 // .get(getAllUsers)
