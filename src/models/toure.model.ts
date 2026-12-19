@@ -118,9 +118,9 @@ toureSchema.pre(/^find/, function (this: mongoose.Query<any, any>) {
   this.find({ secretTour: { $ne: false } });
 });
 
-toureSchema.post(/^find/, function (this: mongoose.Query<any, any>, docs: any) {
-  console.log(`docs: ${docs}`);
-});
+// toureSchema.post(/^find/, function (this: mongoose.Query<any, any>, docs: any) {
+//   console.log(`docs: ${docs}`);
+// });
 
 toureSchema.index({ startLocation: '2dsphere' });
 

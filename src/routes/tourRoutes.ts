@@ -8,6 +8,7 @@ import {
     aliasTopTours,
     getTourStats
 } from '../controllers/tourController';
+import { protect } from '../controllers/userController';
 
 /* 1) ROUTER */
 export const router = express.Router();
@@ -17,7 +18,7 @@ export const router = express.Router();
 router.route('/top-5-cheap').get(aliasTopTours, getAllTours);
 
 router.route('/')
-.get(getAllTours)
+.get(protect, getAllTours)
 .post(createTour);
 
 router.route('/tour-stats').get(getTourStats);

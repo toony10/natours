@@ -1,5 +1,5 @@
 import {User} from '../models/user.model';
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { catchAsync } from '../utils/catchAsync';
 import { AppError } from '../utils/appError';
 import { signToken } from '../utils/signToken';
@@ -53,4 +53,20 @@ export const login = catchAsync(async (req: Request, res: Response) => {
       token
     },
   });
-}); 
+});
+
+export const protect = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  // 1) Check if there is a token in the authorization header
+  const { authorization } = req.headers;
+  console.log('Authorization Header:', authorization);
+  const token = authorization?.startsWith('Bearer ')
+    ? authorization.split(' ')[1]
+    : undefined;
+
+  if (!token) {
+    throw new AppError('You are not logged in! Please log in to get access.', 401);
+  }
+
+  next();
+});
+
