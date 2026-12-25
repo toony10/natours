@@ -8,7 +8,7 @@ import {
     aliasTopTours,
     getTourStats
 } from '../controllers/tourController';
-import { protect, restrictTo } from '../controllers/userController';
+import { protect, restrictTo } from '../controllers/authController';
 
 /* 1) ROUTER */
 export const router = express.Router();
