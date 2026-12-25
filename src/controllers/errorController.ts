@@ -28,6 +28,14 @@ function handleValidationErrorDB(err: any) {
   return new AppError(message, 400);
 }
 
+function handleJWTError() {
+  return new AppError('Invalid token. Please log in again!', 401);
+}
+
+function handleJWTExpiredError() {
+  return new AppError('Your token has expired. Please log in again!', 401);
+}
+
 function isDuplicateKeyError(err: any) {
   return [11000, 11001].includes(err.code ?? err.cause?.code);
 }
@@ -73,6 +81,8 @@ export const globalErrorHandler = (
   let error: AppError = err;
   if (err.name === 'CastError') error = handleCastErrorDB({ ...err });
   if (err.name === 'ValidationError') error = handleValidationErrorDB(err);
+  if (err.name === 'JsonWebTokenError') error = handleJWTError();
+  if (err.name === 'TokenExpiredError') error = handleJWTExpiredError();
 
   if (process.env.NODE_ENV === 'development') {
     sendErrorDev(error, res);

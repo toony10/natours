@@ -2,12 +2,13 @@ import mongoose from 'mongoose';
 import validator from 'validator';
 import bcrypt from 'bcryptjs';
 
-interface IUser {
+export interface IUser {
   name: string;
   email: string;
   photo?: string;
   password: string;
   passwordConfirm?: string;
+  passwordChangedAt?: Date;
 }
 
 interface IUserMethods {
@@ -15,6 +16,7 @@ interface IUserMethods {
     candidatePassword: string,
     userPassword: string,
   ): Promise<boolean>;
+  changePasswordAfter(JWTTimestamp: number): boolean;
 }
 
 type UserModel = mongoose.Model<IUser, {}, IUserMethods>;
@@ -54,6 +56,7 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>({
       message: 'Passwords are not the same',
     },
   },
+  passwordChangedAt: Date,
 });
 
 userSchema.pre('save', async function () {
@@ -72,5 +75,16 @@ userSchema.method(
     return bcrypt.compare(candidatePassword, userPassword);
   },
 );
+
+// Returns true if the password was changed after the JWT was issued
+userSchema.method('changePasswordAfter', function (JWTTimestamp: number) {
+  if (this.passwordChangedAt) {
+    const changedTimestamp = Math.floor(this.passwordChangedAt.getTime() / 1000);
+    return JWTTimestamp < changedTimestamp;
+  }
+
+  // False means the password was NOT changed
+  return false;
+});
 
 export const User = mongoose.model<IUser, UserModel>('User', userSchema);

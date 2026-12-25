@@ -3,6 +3,7 @@ import { NextFunction, Request, Response } from 'express';
 import { catchAsync } from '../utils/catchAsync';
 import { AppError } from '../utils/appError';
 import { signToken } from '../utils/signToken';
+import jwt from 'jsonwebtoken';
 
 export const signUp = catchAsync(async (req: Request, res: Response) => {
   const newUser = await User.create({
@@ -67,6 +68,26 @@ export const protect = catchAsync(async (req: Request, res: Response, next: Next
     throw new AppError('You are not logged in! Please log in to get access.', 401);
   }
 
+  // 2) Verification of token
+  const { JWT_SECRET } = process.env;
+  if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET must be set');
+  }
+  const decoded = jwt.verify(token, JWT_SECRET) as jwt.JwtPayload & { id: string };
+
+  // 3) Check if user still exists
+  const currentUser = await User.findById(decoded.id);
+  if (!currentUser) {
+    return next(new AppError('The user belonging to this token does no longer exist.', 401));
+  }
+
+  // 4) Check if user changed password after the token was issued
+  if (decoded.iat !== undefined && currentUser.changePasswordAfter(decoded.iat)) {
+    return next(new AppError('User recently changed password! Please log in again.', 401));
+  }
+
+  // Grant access to protected route
+  req.user = currentUser;
   next();
 });
 
