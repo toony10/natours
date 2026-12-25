@@ -2,9 +2,12 @@ import mongoose from 'mongoose';
 import validator from 'validator';
 import bcrypt from 'bcryptjs';
 
+export type Role = 'user' | "guide" | "lead-guide" | 'admin';
+
 export interface IUser {
   name: string;
   email: string;
+  role: Role;
   photo?: string;
   password: string;
   passwordConfirm?: string;
@@ -37,6 +40,11 @@ const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>({
       validator: (val: string) => validator.isEmail(val),
       message: 'Please provide a valid email',
     },
+  },
+  role: {
+    type: String,
+    enum: ['user', 'guide', 'lead-guide', 'admin'],
+    default: 'user'
   },
   photo: String,
   password: {

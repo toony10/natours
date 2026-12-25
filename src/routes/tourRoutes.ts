@@ -8,7 +8,7 @@ import {
     aliasTopTours,
     getTourStats
 } from '../controllers/tourController';
-import { protect } from '../controllers/userController';
+import { protect, restrictTo } from '../controllers/userController';
 
 /* 1) ROUTER */
 export const router = express.Router();
@@ -26,5 +26,5 @@ router.route('/tour-stats').get(getTourStats);
 router.route('/:id')
 .get(getTour)
 .patch(updateTour)
-.delete(deleteTour);
+.delete(protect, restrictTo('admin'),deleteTour);
 

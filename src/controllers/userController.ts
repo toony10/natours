@@ -1,4 +1,4 @@
-import {User} from '../models/user.model';
+import { User, type Role } from '../models/user.model';
 import { NextFunction, Request, Response } from 'express';
 import { catchAsync } from '../utils/catchAsync';
 import { AppError } from '../utils/appError';
@@ -9,6 +9,7 @@ export const signUp = catchAsync(async (req: Request, res: Response) => {
   const newUser = await User.create({
     name: req.body.name,
     email: req.body.email,
+    role: req.body.role,
     password: req.body.password,
     passwordConfirm: req.body.passwordConfirm,
   });
@@ -20,6 +21,7 @@ export const signUp = catchAsync(async (req: Request, res: Response) => {
       user: {
         name: newUser.name,
         email: newUser.email,
+        role: newUser.role
       },
       token
     },
@@ -90,4 +92,14 @@ export const protect = catchAsync(async (req: Request, res: Response, next: Next
   req.user = currentUser;
   next();
 });
+
+// Must run after `protect`, which sets req.user
+export const restrictTo = (...roles: Role[]) =>
+  (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(new AppError('You do not have permission to perform this action', 403));
+    }
+
+    next();
+  };
 
